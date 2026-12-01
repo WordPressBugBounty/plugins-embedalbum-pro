@@ -6,11 +6,21 @@ Plugin URI: https://embedsocial.com/integrations/wordpress/
 Description: Build review and social media widgets with AI and show them on WordPress with one shortcode.
 Author: EmbedSocial
 Author URI: https://embedsocial.com
-Version: 1.3.0
+Version: 1.4.0
 Requires at least: 5.0
 Requires PHP: 7.4
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 defined('ABSPATH') or die("No direct script access allowed.");
+
+require_once __DIR__ . '/includes/class-embedsocial-fragment-client.php';
+require_once __DIR__ . '/includes/class-embedsocial-settings.php';
+
+EmbedSocial_Settings::register(__FILE__);
+EmbedSocial_Fragment_Client::register();
+
+register_deactivation_hook(__FILE__, ['EmbedSocial_Fragment_Client', 'clear_cache']);
 
 class EmbedSocialPlugin
 {
@@ -30,6 +40,16 @@ class EmbedSocialPlugin
             $acc[$key] = $this->sanitizeAtt($att);
         }
         return $acc;
+    }
+
+    private function isEnabledAtt($att)
+    {
+        return in_array($att, ['yes', 'true', '1', 'on'], true);
+    }
+
+    private function isDisabledAtt($att)
+    {
+        return in_array($att, ['no', 'false', '0', 'off'], true);
     }
 
     private function loadScript($name, $script, $version = '1.0.1')
@@ -154,8 +174,6 @@ class EmbedSocialPlugin
 
     public function embedsocial_reviews_album_shortcode($atts)
     {
-        add_action('wp_footer', array($this, "hook_embed_reviews_js"));
-
         $atts = (shortcode_atts([
             'id' => '',
             'tags' => '',
@@ -163,18 +181,22 @@ class EmbedSocialPlugin
         ], $atts));
         $atts = $this->sanitizeTagAtts($atts);
 
-        $out = "<div class='embedsocial-reviews' ";
-        if ($atts['id']) {
-            $out .= " data-ref='" . esc_attr($atts['id']) . "' ";
-
-            if ($atts['tags']) {
-                $out .= " data-tags='" . esc_attr($atts['tags']) . "' ";
-            }
-            if ($atts['lazyload'] && in_array($atts['lazyload'], ['yes', 'no'])) {
-                $out .= " data-lazyload='" . esc_attr($atts['lazyload']) . "' ";
-            }
-            $out .= "></div>";
+        if (!$atts['id']) {
+            return '';
         }
+
+        add_action('wp_footer', array($this, "hook_embed_reviews_js"));
+
+        $out = "<div class='embedsocial-reviews' ";
+        $out .= " data-ref='" . esc_attr($atts['id']) . "' ";
+
+        if ($atts['tags']) {
+            $out .= " data-tags='" . esc_attr($atts['tags']) . "' ";
+        }
+        if ($atts['lazyload'] && in_array($atts['lazyload'], ['yes', 'no'])) {
+            $out .= " data-lazyload='" . esc_attr($atts['lazyload']) . "' ";
+        }
+        $out .= "></div>";
         return $out;
     }
 
@@ -211,7 +233,13 @@ class EmbedSocialPlugin
     public function embedsocial_hashtag_shortcode($atts)
     {
         add_action('wp_footer', array($this, "hook_embed_hashtag_js"));
-        return $this->getEmbedCode('embedsocial-hashtag', $atts);
+
+        $atts = $this->sanitizeTagAtts(shortcode_atts(['id' => '', 'fragment' => ''], $atts));
+        $isFragmentIncluded = $this->isEnabledAtt($atts['fragment'])
+            || (EmbedSocial_Settings::is_fragment_enabled() && !$this->isDisabledAtt($atts['fragment']));
+        $fragmentHtml = $isFragmentIncluded ? EmbedSocial_Fragment_Client::get($atts['id']) : '';
+
+        return "<div class='embedsocial-hashtag' data-ref='" . esc_attr($atts['id']) . "'>" . $fragmentHtml . "</div>";
     }
 
     public function embedsocial_schema_shortcode($atts)

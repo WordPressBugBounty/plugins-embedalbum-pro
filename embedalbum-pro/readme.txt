@@ -4,7 +4,7 @@ Tags: ai widget, google reviews, reviews widget, social media feed, instagram fe
 Requires at least: 5.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,12 +53,20 @@ For a step by step setup, read our guide to [showing Google reviews on WordPress
 
 Each widget in your EmbedSocial account comes with its own shortcode, for example `[embedsocial_reviews id="YOUR_WIDGET_ID"]` or `[embedsocial_feed id="YOUR_WIDGET_ID"]`. Copy it from the widget editor and paste it into any page, post or widget area. Older shortcodes keep working.
 
+= AI readable content =
+
+AI agents and crawlers that don't run JavaScript can't read a widget. Under **Settings > EmbedSocial** you can switch on a plain text version of the widgets placed with `[embedsocial_hashtag id="YOUR_WIDGET_ID"]`. The plugin prints it inside the widget's HTML, hidden from visitors. It is off by default. You can also switch it on for a single widget by adding `fragment="yes"` to its shortcode (the EmbedSocial editor has a checkbox for this), or leave one widget out with `fragment="no"`. Requires WordPress 6.2 or newer.
+
 == External services ==
 
-This plugin connects to EmbedSocial (embedsocial.com) to display the widgets you create in your EmbedSocial account. Nothing is contacted on activation or in the dashboard. A connection happens only when a visitor opens a page that contains an EmbedSocial shortcode.
+This plugin connects to EmbedSocial (embedsocial.com) to display the widgets you create in your EmbedSocial account. Nothing is contacted on activation or in the dashboard. A connection happens only when a visitor opens a page that contains an EmbedSocial shortcode, except for the optional AI readable content described below.
 
 * **What loads:** the widget script from `https://embedsocial.com/embedscript/` and the widget content, plus badge images and iframes from `https://embedsocial.com/api/` when a badge shortcode is used.
 * **What is sent:** the widget ID, plus what any browser sends when loading a file (IP address, user agent and the page address). The plugin stores no visitor data in WordPress.
+
+**AI readable content (optional, off by default).** If you switch it on under Settings > EmbedSocial, or add `fragment="yes"` to a shortcode, your site's server requests the text version of each `[embedsocial_hashtag]` widget from `https://embedsocial.com/api/widgets/{widget ID}/fragment` and stores it in your WordPress database. The stored copy is refreshed when it is more than 5 minutes old, is kept for up to 7 days, and stays in use while EmbedSocial can't be reached. The request happens when a visitor opens a page that contains the shortcode, or from WP-Cron when a stored copy is refreshed. The stored text is the public content of your widget (for example reviewer names and review text).
+
+* **What is sent:** the widget ID, your server's IP address and the user agent `EmbedSocialWordPressPlugin`. No visitor data is sent.
 
 [Terms of Service](https://embedsocial.com/terms-of-service/) | [Privacy Policy](https://embedsocial.com/privacy-policy/)
 
@@ -105,7 +113,11 @@ Widget scripts load in the page footer, and the reviews widget supports `lazyloa
 
 = Does the plugin contact external servers? =
 
-Only when a visitor opens a page that contains an EmbedSocial shortcode. Nothing is contacted on activation. The External services section above explains what is loaded and what data is sent.
+Only when a visitor opens a page that contains an EmbedSocial shortcode. If you switch on AI readable content, your server also refreshes the stored widget text in the background. Nothing is contacted on activation. The External services section above explains what is loaded and what data is sent.
+
+= Can AI agents and crawlers read my widgets? =
+
+Not by default, because widgets are drawn with JavaScript. Tick the checkbox in the **AI readable content** section under **Settings > EmbedSocial** and the plugin adds a hidden plain text version of each `[embedsocial_hashtag]` widget (up to 20 items) to the page.
 
 = Where can I find help? =
 
@@ -126,6 +138,9 @@ No. Google is a trademark of Google LLC. Instagram and Facebook are trademarks o
 
 == Changelog ==
 
+= 1.4.0 =
+* New optional setting, Settings > EmbedSocial > AI readable content: prints a hidden text version of `[embedsocial_hashtag]` widgets for AI agents and crawlers. Off by default.
+
 = 1.3.0 =
 * Renamed the plugin to "EmbedSocial: AI Builder for Reviews and Social Media Widgets".
 * Added the minimum PHP version (7.4) to the plugin header and readme.
@@ -137,6 +152,9 @@ No. Google is a trademark of Google LLC. Instagram and Facebook are trademarks o
 * Added albums, Stories and reviews widgets.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Adds an optional, off by default setting that makes widget content readable for AI agents. Nothing changes unless you switch it on.
 
 = 1.3.0 =
 New plugin name, documented shortcodes and external services. No changes to your existing widgets or shortcodes.
