@@ -6,7 +6,7 @@ Plugin URI: https://embedsocial.com/integrations/wordpress/
 Description: Build review and social media widgets with AI and show them on WordPress with one shortcode.
 Author: EmbedSocial
 Author URI: https://embedsocial.com
-Version: 1.4.0
+Version: 1.4.1
 Requires at least: 5.0
 Requires PHP: 7.4
 License: GPLv2 or later
